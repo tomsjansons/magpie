@@ -165,6 +165,13 @@ pub enum Shape {
         color: Color,
         width: f32,
     },
+    /// A solid, opaque box for covering up what is beneath, like passwords
+    /// or personal details.
+    Block {
+        from: Point,
+        to: Point,
+        color: Color,
+    },
     /// `at` is the top-left of the first line.
     Text {
         at: Point,
@@ -180,6 +187,7 @@ impl Shape {
             Shape::Arrow { color, .. }
             | Shape::Rect { color, .. }
             | Shape::Ellipse { color, .. }
+            | Shape::Block { color, .. }
             | Shape::Text { color, .. } => *color,
         }
     }
@@ -192,7 +200,8 @@ impl Shape {
         match self {
             Shape::Arrow { from, to, .. }
             | Shape::Rect { from, to, .. }
-            | Shape::Ellipse { from, to, .. } => {
+            | Shape::Ellipse { from, to, .. }
+            | Shape::Block { from, to, .. } => {
                 shift(from);
                 shift(to);
             }
@@ -212,6 +221,7 @@ impl Shape {
             | Shape::Ellipse {
                 from, to, width, ..
             } => Bounds::from_corners(*from, *to).grow(width / 2.0),
+            Shape::Block { from, to, .. } => Bounds::from_corners(*from, *to),
             Shape::Text { at, text, size, .. } => {
                 let layout = layout_text(text, *size);
                 Bounds {
@@ -226,7 +236,7 @@ impl Shape {
 
     /// Whether `p` lands on the shape: on the line or outline for strokes
     /// (outlines are hollow, so clicks inside a box reach what is beneath),
-    /// anywhere in the text box for text.
+    /// anywhere in the box for blocks and text.
     pub fn hit(&self, p: Point, tolerance: f32) -> bool {
         match self {
             Shape::Arrow {
@@ -258,7 +268,7 @@ impl Shape {
                 let r = ((p.x - cx) / rx).hypot((p.y - cy) / ry);
                 (r - 1.0).abs() * rx.min(ry) <= width / 2.0 + tolerance
             }
-            Shape::Text { .. } => self.bounds().contains(p, tolerance),
+            Shape::Block { .. } | Shape::Text { .. } => self.bounds().contains(p, tolerance),
         }
     }
 }
@@ -394,6 +404,19 @@ mod tests {
         assert!(rect.hit(Point::new(0.0, 50.0), 3.0));
         assert!(!rect.hit(Point::new(50.0, 50.0), 3.0));
         assert!(!rect.hit(Point::new(150.0, 50.0), 3.0));
+    }
+
+    #[test]
+    fn block_hits_inside() {
+        let block = Shape::Block {
+            from: Point::new(100.0, 100.0),
+            to: Point::new(0.0, 0.0),
+            color: Color::rgb(0, 0, 0),
+        };
+        assert!(block.hit(Point::new(50.0, 50.0), 3.0));
+        assert!(!block.hit(Point::new(150.0, 50.0), 3.0));
+        let json = serde_json::to_string(&block).unwrap();
+        assert!(json.contains(r#""kind":"block""#), "{json}");
     }
 
     #[test]

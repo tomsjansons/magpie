@@ -47,21 +47,23 @@ pub enum Tool {
     Arrow,
     Rect,
     Ellipse,
+    Block,
     Text,
 }
 
 impl Tool {
-    const ALL: [(Tool, Icon, &'static str); 5] = [
+    const ALL: [(Tool, Icon, &'static str); 6] = [
         (Tool::Select, Icon::MousePointer, "Select and move (V)"),
         (Tool::Arrow, Icon::Arrow, "Arrow (A)"),
         (Tool::Rect, Icon::Rect, "Box (R)"),
         (Tool::Ellipse, Icon::Ellipse, "Circle (E)"),
+        (Tool::Block, Icon::Block, "Solid block, to hide things (B)"),
         (Tool::Text, Icon::Text, "Text (T)"),
     ];
 }
 
 enum Drag {
-    /// Drawing a new arrow, box or circle.
+    /// Drawing a new arrow, box, circle or block.
     Draw { start: Point, current: Point },
     /// Moving the selected shape; `before` is what to undo to.
     Move {
@@ -254,6 +256,7 @@ impl Editor {
                 *c = color;
                 *w = width;
             }
+            Shape::Block { color: c, .. } => *c = color,
             Shape::Text {
                 color: c, size: s, ..
             } => {
@@ -494,7 +497,7 @@ impl Editor {
                     .filter(|&i| matches!(self.shapes[i], Shape::Text { .. }));
                 self.start_text(p, existing);
             }
-            Tool::Arrow | Tool::Rect | Tool::Ellipse => {
+            Tool::Arrow | Tool::Rect | Tool::Ellipse | Tool::Block => {
                 self.commit_text();
                 self.selected = None;
                 self.drag = Some(Drag::Draw {
@@ -569,6 +572,11 @@ impl Editor {
                 color,
                 width,
             },
+            Tool::Block => Shape::Block {
+                from: start,
+                to: end,
+                color,
+            },
             Tool::Select | Tool::Text => return None,
         })
     }
@@ -622,6 +630,7 @@ impl Editor {
             "a" => self.tool = Tool::Arrow,
             "r" => self.tool = Tool::Rect,
             "e" | "c" => self.tool = Tool::Ellipse,
+            "b" => self.tool = Tool::Block,
             "t" => self.tool = Tool::Text,
             "delete" | "backspace" => self.delete_selected(),
             "escape" => {

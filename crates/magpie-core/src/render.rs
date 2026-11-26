@@ -262,6 +262,15 @@ fn draw(pixmap: &mut Pixmap, shape: &Shape, id: Transform) {
                 pixmap.stroke_path(&path, &paint(*color), &stroke(*width), id, None);
             }
         }
+        Shape::Block { from, to, color } => {
+            if let Some(r) = rect(*from, *to) {
+                // Fully opaque, whatever the color says: a see-through block
+                // would not hide anything.
+                let mut solid = paint(Color { a: 255, ..*color });
+                solid.anti_alias = false;
+                pixmap.fill_rect(r, &solid, id, None);
+            }
+        }
         Shape::Text {
             at,
             text,
@@ -369,6 +378,11 @@ mod tests {
                 color: RED,
                 width: 4.0,
             },
+            Shape::Block {
+                from: Point::new(10.0, 170.0),
+                to: Point::new(60.0, 190.0),
+                color: Color { a: 0x40, ..RED },
+            },
             Shape::Arrow {
                 from: Point::new(10.0, 150.0),
                 to: Point::new(190.0, 150.0),
@@ -383,6 +397,7 @@ mod tests {
         assert!(!is_red(&out, 150, 50), "ellipse is hollow");
         assert!(is_red(&out, 100, 150), "arrow shaft");
         assert!(is_red(&out, 176, 156), "arrowhead is wider than the shaft");
+        assert_eq!(out.get_pixel(35, 180).0, [255, 0, 0, 255], "block is solid");
         assert!(!is_red(&out, 100, 100), "background untouched");
     }
 

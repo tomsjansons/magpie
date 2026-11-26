@@ -200,6 +200,14 @@ pub fn paint_shape(view: &View, shape: &Shape, caret: bool, window: &mut Window,
                 window.paint_path(path, hsla(*color));
             }
         }
+        Shape::Block { from, to, color } => {
+            let (a, b) = (view.to_window(*from), view.to_window(*to));
+            let bounds = Bounds::from_corners(
+                point(a.x.min(b.x), a.y.min(b.y)),
+                point(a.x.max(b.x), a.y.max(b.y)),
+            );
+            window.paint_quad(fill(bounds, hsla(Color { a: 255, ..*color })));
+        }
         Shape::Text {
             at,
             text,

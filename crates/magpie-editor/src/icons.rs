@@ -8,7 +8,15 @@ use gpui_kit::{AssetSource, Result, SharedString};
 
 gpui_kit::assets::icon_assets!(
     ExtraIcons,
-    [MoveUpRight, Circle, Type, MousePointer2, Save, Trash]
+    [
+        MoveUpRight,
+        Circle,
+        Type,
+        MousePointer2,
+        Save,
+        Trash,
+        EyeOff
+    ]
 );
 
 /// Kit's default assets plus [`ExtraIcons`].
@@ -37,6 +45,7 @@ pub enum Icon {
     Arrow,
     Rect,
     Ellipse,
+    Block,
     Text,
     Undo,
     Redo,
@@ -53,6 +62,7 @@ impl IconNamed for Icon {
             Icon::Arrow => "icons/move-up-right.svg",
             Icon::Rect => "icons/square.svg",
             Icon::Ellipse => "icons/circle.svg",
+            Icon::Block => "icons/eye-off.svg",
             Icon::Text => "icons/type.svg",
             Icon::Undo => "icons/undo-2.svg",
             Icon::Redo => "icons/redo-2.svg",

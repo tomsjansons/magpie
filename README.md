@@ -5,7 +5,8 @@ and [Noctalia](https://noctalia.dev).
 
 niri keeps taking the screenshots, with your existing keybinds. magpie picks up
 every one it captures, lists them in a Noctalia bar dropdown, and opens them in
-a small [GPUI](https://gpui.rs) editor for arrows, boxes, circles and text.
+a small [GPUI](https://gpui.rs) editor for arrows, boxes, circles, text and solid blocks that hide
+sensitive details.
 Each save becomes a new version of the screenshot, so you can copy the original
 or any version, or start a new version from any of them. Shapes stay editable:
 a version started from v2 opens with v2's arrows and text, ready to move.
@@ -65,7 +66,7 @@ niri's own files are never modified. `MAGPIE_DATA_DIR` moves the library.
 
 | Key | Action |
 | --- | --- |
-| `V` `A` `R` `E` `T` | select, arrow, box, circle, text |
+| `V` `A` `R` `E` `B` `T` | select, arrow, box, circle, solid block, text |
 | drag | draw with the current tool, or move a shape with select |
 | double-click text | edit it (select tool), or click it with the text tool |
 | `Enter` / `Shift+Enter` | finish text / new line |
