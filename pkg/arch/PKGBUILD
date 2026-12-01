@@ -1,0 +1,28 @@
+# Maintainer: Toms Jansons
+#
+# Kept up to date by .github/workflows/release.yml: pkgver and sha256sums are rewritten on every
+# release. Install with paru as a PKGBUILD repo, see README.md "Install".
+pkgname=magpie-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Screenshot library and annotation editor for niri, with a Noctalia bar plugin"
+arch=('x86_64')
+url="https://github.com/tomsjansons/magpie"
+license=('GPL-3.0-only')
+depends=('gcc-libs' 'glibc' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'wayland'
+         'vulkan-icd-loader' 'wl-clipboard')
+optdepends=('niri: screenshots are picked up from its event stream'
+            'noctalia: the bar plugin in /usr/share/magpie/plugin')
+provides=('magpie')
+conflicts=('magpie')
+options=('!debug')
+source=("$url/releases/download/v$pkgver/magpie-v$pkgver-x86_64-linux.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "magpie-v$pkgver-x86_64-linux"
+  install -Dm755 bin/magpie "$pkgdir/usr/bin/magpie"
+  install -dm755 "$pkgdir/usr/share/magpie"
+  cp -r --no-preserve=ownership share/magpie/plugin "$pkgdir/usr/share/magpie/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
