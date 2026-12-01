@@ -17,7 +17,7 @@ provides=('magpie')
 conflicts=('magpie')
 options=('!debug')
 source=("$url/releases/download/v$pkgver/magpie-v$pkgver-x86_64-linux.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('fc3ec1967537ef0894a75d9bd5e796126fea63565f5722ed2764cc8088db3271')
 
 package() {
   cd "magpie-v$pkgver-x86_64-linux"
