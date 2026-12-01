@@ -13,6 +13,30 @@ a version started from v2 opens with v2's arrows and text, ready to move.
 
 ## Install
 
+Every merge to `main` publishes a release (see *Releases* in [AGENTS.md](AGENTS.md)) with an
+x86_64 Linux tarball, a ready-built Arch package and its PKGBUILD.
+
+**Arch, with paru** (updates come with `paru -Syu`): add this repo as a PKGBUILD repository in
+`~/.config/paru/paru.conf`,
+
+```ini
+[magpie]
+Url = https://github.com/tomsjansons/magpie
+Path = pkg/arch
+```
+
+then `paru -Sya && paru -S magpie-bin`. It installs `/usr/bin/magpie` and the Noctalia plugin in
+`/usr/share/magpie/plugin`:
+
+```sh
+ln -s /usr/share/magpie/plugin ~/.local/share/noctalia/plugins/magpie
+noctalia msg plugins enable toms/magpie
+```
+
+**Arch, one-off**: `sudo pacman -U <url of the .pkg.tar.zst on the release page>`.
+
+**From source**:
+
 ```sh
 cargo install --path crates/magpie --locked
 ln -s "$PWD/plugin" ~/.local/share/noctalia/plugins/magpie
